@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MVP</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="ui_v3.css" />
+  <link rel="stylesheet" href="fx.css" />
+  <link rel="stylesheet" href="bench.css" />
+</head>
+<body>
+  <div class="panel">
+    <header class="header">
+      <div class="brand-block">
+        <div class="brand-title-row">
+          <h1>MVP</h1>
+          <span class="brand-dot" aria-hidden="true"></span>
+        </div>
+        <p class="subtitle" data-i18n="appSubtitle">Smart cuts &amp; captions</p>
+      </div>
+      <div class="header-actions">
+        <button id="updateAppBtn" class="btn-ghost update-btn" type="button" data-i18n-title="updateBtnTitle" title="Check &amp; install updates">
+          <span data-i18n="updateBtnLabel">Update</span>
+          <span id="updateAvailDot" class="update-dot" hidden></span>
+        </button>
+        <button id="langToggleBtn" class="btn-ghost lang-btn" type="button" title="Switch language / تغيير اللغة">عربي</button>
+        <button id="homeBtn" class="btn-ghost icon-btn home-btn active" type="button" data-i18n-title="homeBtnTitle" title="Home" aria-label="Home">
+          <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 9.5L10 3.5l7 6"></path>
+            <path d="M5.2 8.2V16a.8.8 0 0 0 .8.8h8a.8.8 0 0 0 .8-.8V8.2"></path>
+          </svg>
+        </button>
+        <button id="aiConfigBtn" class="btn-ghost ai-header-btn" type="button" data-i18n-title="aiBtnTitle" title="AI Supervisor (Gemini &amp; Groq)" aria-label="AI Supervisor">
+          <span class="ai-header-label">AI</span>
+          <span id="aiKeyDot" class="gemini-key-dot" hidden></span>
+        </button>
+        <button id="feedbackBtn" class="btn-ghost icon-btn" type="button" title="Suggestions & complaints / اقتراحات وشكاوي" aria-label="Feedback">💬</button>
+        <button id="settingsBtn" class="btn-ghost icon-btn settings-btn" type="button" data-i18n-title="settingsBtnTitle" title="Settings" aria-label="Settings">⚙️</button>
+      </div>
+    </header>
+
+    <!-- Neat AI Supervisor Quick-Switch & API Keys Popover -->
+    <div id="aiSupervisorPopover" class="ai-sup-popover card" hidden>
+      <div class="ai-sup-head">
+        <div class="ai-sup-title-wrap">
+          <span class="card-title" data-i18n="aiSupTitle">AI Supervisor</span>
+          <span class="pill ai-badge-tier ai-sup-enforced-pill" data-i18n="aiSupMandatoryPill">Enforced</span>
+        </div>
+        <button id="aiPopCloseBtn" class="btn-ghost ai-mini-btn" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="field-stack">
+        <label class="field-label" data-i18n="aiSupModeLabel">Active Provider &amp; Failover</label>
+        <div class="segmented anim-three-seg" role="radiogroup" aria-label="AI Supervisor Provider">
+          <label class="seg-option">
+            <input type="radio" name="aiSupProvider" value="auto" checked />
+            <span data-i18n="aiSupAuto">Auto (⇄)</span>
+          </label>
+          <label class="seg-option">
+            <input type="radio" name="aiSupProvider" value="gemini" />
+            <span>Gemini</span>
+          </label>
+          <label class="seg-option">
+            <input type="radio" name="aiSupProvider" value="groq" />
+            <span>Groq</span>
+          </label>
+        </div>
+      </div>
+
+      <details class="ai-sup-provider-box">
+        <summary class="fold-summary"><span class="settings-row-label" data-i18n="geminiKeyLabel">Gemini API Key</span></summary>
+        <div class="fold-body">
+        <button id="openAiStudioBtn" class="btn-ghost ai-console-link" type="button" dir="ltr">Google AI Studio ↗</button>
+        <input id="geminiApiKeyInput" type="password" class="num-input font-single-control" dir="ltr" placeholder="AIza..." autocomplete="off" />
+        <details class="key-help" dir="rtl"><summary>أجيبه منين؟</summary><ol><li>دوس على <b>Google AI Studio ↗</b> اللي فوق.</li><li>سجل دخول بحساب جوجل.</li><li>دوس <b>Create API key</b>.</li><li>انسخ المفتاح والصقه في الخانة دي.</li><li>دوس <b>Save Keys</b> تحت.</li></ol></details>
+        <div class="control-label-row ai-sup-model-row">
+          <label for="geminiModelSelect" class="ai-note" data-i18n="geminiModelLabel">Gemini Model</label>
+          <select id="geminiModelSelect" class="num-input wide-input" dir="ltr">
+            <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite</option>
+            <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+            <option value="gemini-3.6-flash">gemini-3.6-flash</option>
+            <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+          </select>
+        </div>
+        </div>
+      </details>
+
+      <details class="ai-sup-provider-box">
+        <summary class="fold-summary"><span class="settings-row-label" data-i18n="groqKeyLabel">Groq API Key</span></summary>
+        <div class="fold-body">
+        <button id="openGroqConsoleBtn" class="btn-ghost ai-console-link" type="button" dir="ltr">Groq Console ↗</button>
+        <input id="groqApiKeyInput" type="password" class="num-input font-single-control" dir="ltr" placeholder="gsk_..." autocomplete="off" />
+        <details class="key-help" dir="rtl"><summary>أجيبه منين؟</summary><ol><li>افتح <b dir="ltr">console.groq.com/keys</b> (أو زرار اللينك اللي فوق).</li><li>سجل دخول أو اعمل حساب.</li><li>دوس <b>Create API Key</b> واكتب أي اسم.</li><li>انسخ المفتاح فورا، مش بيظهر تاني، والصقه هنا.</li><li>دوس <b>Save Keys</b> تحت.</li></ol></details>
+        <div class="control-label-row ai-sup-model-row">
+          <label for="groqModelSelect" class="ai-note" data-i18n="groqModelLabel">Groq Model</label>
+          <select id="groqModelSelect" class="num-input wide-input" dir="ltr">
+            <option value="openai/gpt-oss-120b" selected>openai/gpt-oss-120b</option>
+            <option value="qwen/qwen3.8-27b">qwen/qwen3.8-27b</option>
+            <option value="openai/gpt-oss-20b">openai/gpt-oss-20b</option>
+          </select>
+        </div>
+        </div>
+      </details>
+
+      <div class="gemini-key-actions">
+        <button id="aiSupSaveBtn" class="btn-primary" type="button" data-i18n="aiSupSaveBtn">Save Keys</button>
+        <button id="aiSupClearBtn" class="btn-ghost" type="button" data-i18n="geminiClearKeyBtn">Clear</button>
+      </div>
+      <div id="aiSupStatus" class="status-box gemini-status-note" data-i18n="aiSupOfflineNote">Add Gemini &amp; Groq keys for enforced proofreading with automatic failover.</div>
+    </div>
+
+    <!-- First-run dependency & model auto-bootstrapper banner -->
+    <div id="bootstrapBanner" class="bootstrap-banner" hidden>
+      <div class="bootstrap-top">
+        <span id="bootstrapStatusText" class="bootstrap-text">Preparing MVP models…</span>
+        <button id="bootstrapDismissBtn" class="btn-ghost ai-mini-btn" type="button" hidden>✕</button>
+      </div>
+      <div class="bootstrap-bar"><div id="bootstrapProgressFill" class="bootstrap-fill"></div></div>
+    </div>
+
+    <!-- Primary Organized Navigation: Cut · Captions · Sound · Animation (Settings accessed via top ⚙️ only) -->
+    <nav id="mainTabsNav" class="tabs" role="tablist">
+      <button id="tabBtnRazor" class="tab-btn active" type="button" data-tab="tabRazor" data-i18n="tabRazor">Cut</button>
+      <button id="tabBtnCaptions" class="tab-btn" type="button" data-tab="tabCaptions" data-i18n="tabCaptions">Captions</button>
+      <button id="tabBtnSound" class="tab-btn" type="button" data-tab="tabSound" data-i18n="tabSound">SFX</button>
+      <button id="tabBtnAnim" class="tab-btn" type="button" data-tab="tabAnimation" data-i18n="tabAnimation">Animation</button>
+      <button id="tabBtnBrands" class="tab-btn" type="button" data-tab="tabBrands">Projects</button>
+      <span id="tabSlideIndicator" class="tab-slide-indicator" aria-hidden="true"></span>
+    </nav>
+
+    <div id="tabBrands" class="tab-pane" hidden></div>
+
+    <div id="tabRazor" class="tab-pane">
+
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title" data-i18n="seqScopeTitle">Sequence &amp; Scope</span>
+        <button id="refreshBtn" class="btn-ghost" type="button" data-i18n="refreshBtn" data-i18n-title="refreshTitle" title="Refresh active sequence &amp; In/Out points">Refresh</button>
+      </div>
+      <div class="seq-info">
+        <div class="seq-row">
+          <span class="muted" data-i18n="seqLabel">Sequence:</span>
+          <span id="seqName" class="mono" dir="ltr">—</span>
+        </div>
+        <div class="seq-row">
+          <span class="muted" data-i18n="inOutLabel">In / Out:</span>
+          <span id="inOutLabel" class="mono" dir="ltr">—</span>
+        </div>
+        <div class="seq-row seq-track-row">
+          <label class="muted" for="audioTrackSelect" data-i18n="audioTrackLabel">Analyze Track:</label>
+          <select id="audioTrackSelect" class="num-input track-select" dir="auto">
+            <option value="all" data-i18n="audioTrackAll" selected>All Unlocked Audio</option>
+          </select>
+        </div>
+      </div>
+      <div class="segmented" role="radiogroup" aria-label="Analysis Scope">
+        <label class="seg-option">
+          <input type="radio" name="scope" value="inout" checked />
+          <span data-i18n="scopeInOut">In / Out Range</span>
+        </label>
+        <label class="seg-option">
+          <input type="radio" name="scope" value="full" />
+          <span data-i18n="scopeFull">Full Sequence</span>
+        </label>
+      </div>
+      <div class="segmented" role="radiogroup" aria-label="Cut Mode">
+        <label class="seg-option" data-i18n-title="cutOnlyTitle" title="Perform non-destructive razor cuts without deleting">
+          <input type="radio" name="cutMode" value="cut_only" checked />
+          <span data-i18n="cutOnly">Cut Only</span>
+        </label>
+        <label class="seg-option" data-i18n-title="cutRippleTitle" title="Cut and ripple-delete silent segments">
+          <input type="radio" name="cutMode" value="ripple" />
+          <span data-i18n="cutRipple">Cut &amp; Remove</span>
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title" data-i18n="waveformTitle">Pacing &amp; Waveform Rules</span>
+      </div>
+
+      <div class="preset-dropdown-row">
+        <select id="pacingPresetSelect" class="num-input preset-select" aria-label="Pacing Preset">
+          <option value="reels" data-i18n="presetReels" selected>Reels Fast</option>
+          <option value="youtube" data-i18n="presetYoutube">YouTube Natural</option>
+          <option value="podcast" data-i18n="presetPodcast">Podcast</option>
+          <option value="custom" data-i18n="presetCustom">Saved Custom</option>
+        </select>
+        <button id="savePresetBtn" class="btn-ghost preset-act-btn" type="button" data-i18n="savePresetBtn">Save Preset</button>
+        <button id="resetPresetBtn" class="btn-ghost preset-act-btn preset-reset-btn" type="button" data-i18n-title="resetPresetTitle" title="Reset preset defaults">↺</button>
+      </div>
+
+      <div id="voiceQuick" class="vq">
+        <p id="vqText" class="vq-text" dir="auto" aria-live="polite"></p>
+        <div class="vq-btns">
+          <button id="vqSample" type="button" class="btn-ghost vq-main"></button>
+          <button id="vqReset" type="button" class="btn-ghost" hidden></button>
+        </div>
+      </div>
+
+      <details class="anim-group" id="lmDetails">
+        <summary>ضبط المستوى بإيدك / Manual level</summary>
+        <div class="anim-group-body">
+          <div id="levelMeter" class="lm"></div>
+        </div>
+      </details>
+
+      <details class="anim-group">
+        <summary>إعدادات متقدمة / Advanced timing</summary>
+        <div class="anim-group-body">
+      <div class="control-group">
+        <div class="control-label-row">
+          <label for="thresholdInput" data-i18n="thresholdLabel">Auto sensitivity (dB)</label>
+          <input id="thresholdNum" type="number" min="-60" max="-10" step="0.5" value="-33.0" class="num-input" dir="ltr" />
+        </div>
+        <input id="thresholdInput" type="range" min="-60" max="-10" step="0.5" value="-33.0" dir="ltr" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-label-row">
+          <label for="minSilenceInput" data-i18n="minSilenceLabel">Min Silence (s)</label>
+          <input id="minSilenceNum" type="number" min="0.10" max="3.00" step="0.05" value="0.25" class="num-input" dir="ltr" />
+        </div>
+        <input id="minSilenceInput" type="range" min="0.10" max="2.50" step="0.05" value="0.25" dir="ltr" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-label-row">
+          <label for="minSpeechInput" data-i18n="minSpeechLabel">Min Speech (s)</label>
+          <input id="minSpeechNum" type="number" min="0.00" max="2.00" step="0.05" value="0.22" class="num-input" dir="ltr" />
+        </div>
+        <input id="minSpeechInput" type="range" min="0.00" max="1.50" step="0.05" value="0.22" dir="ltr" />
+      </div>
+
+      <div class="pacing-grid">
+        <div class="pacing-cell">
+          <label for="prePadNum" data-i18n="prePadLabel">Pre-Pad (s)</label>
+          <input id="prePadNum" type="number" min="0.00" max="0.60" step="0.01" value="0.00" class="num-input" dir="ltr" />
+        </div>
+        <div class="pacing-cell">
+          <label for="postPadNum" data-i18n="postPadLabel">Post-Pad (s)</label>
+          <input id="postPadNum" type="number" min="0.00" max="0.80" step="0.01" value="0.12" class="num-input" dir="ltr" />
+        </div>
+        <div class="pacing-cell">
+          <label for="minClipNum" data-i18n="minClipLabel">Min Clip (s)</label>
+          <input id="minClipNum" type="number" min="0.00" max="3.00" step="0.05" value="0.30" class="num-input" dir="ltr" />
+        </div>
+      </div>
+
+
+      <div class="checkbox-row">
+        <label class="checkbox-label">
+          <input id="disableCheckbox" type="checkbox" />
+          <span data-i18n="disableSilentLabel">Dim/Disable silent clips (Cut Only mode)</span>
+        </label>
+      </div>
+
+      <div class="smart-cut-box">
+        <label class="checkbox-label smart-cut-toggle">
+          <input id="smartCutCheckbox" type="checkbox" />
+          <span data-i18n="smartCutLabel">Smart Speech Cut (Whisper word boundaries)</span>
+        </label>
+        <div id="smartCutSub" class="smart-cut-sub">
+          <label class="checkbox-label">
+            <input id="trimStuttersCheckbox" type="checkbox" checked disabled />
+            <span data-i18n="trimStuttersLabel">Trim immediate stutters &amp; hesitations</span>
+          </label>
+          <label class="checkbox-label">
+            <input id="removeRetakesCheckbox" type="checkbox" checked disabled />
+            <span data-i18n="removeRetakesLabel">Remove consecutive retakes / false starts</span>
+          </label>
+        </div>
+      </div>
+      </div>
+      </details>
+
+    </section>
+
+    <label class="checkbox-label pv-toggle">
+      <input id="previewToggle" type="checkbox" checked />
+      <span style="font-size:15px;font-weight:700">معاينة القص قبل التنفيذ · Preview cuts before applying</span>
+    </label>
+
+    <div class="action-row">
+      <button id="runBtn" class="btn-primary" type="button" data-i18n="runRazorBtn">Run Auto-Razor</button>
+      <button id="cancelRazorBtn" class="btn-ghost btn-cancel" type="button" data-i18n-title="cancelRunTitle" title="Cancel" aria-label="Cancel" hidden>✕</button>
+    </div>
+
+    <section class="card cp-card" id="cutPreviewCard" hidden></section>
+
+    <section class="card results-card">
+      <div class="card-header">
+        <span class="card-title" data-i18n="statusSegTitle">Run Summary</span>
+        <span id="summaryPill" class="pill">0 cuts</span>
+      </div>
+      <div id="statusBox" class="status-box">Ready, let's go?</div>
+      <div id="razorSummaryCards" class="summary-grid" hidden></div>
+    </section>
+
+    </div>
+
+    <div id="tabCaptions" class="tab-pane" hidden>
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title" data-i18n="capSettingsTitle">Caption Settings</span>
+        </div>
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="capModel" data-i18n="capModelLabel">Model</label>
+            <select id="capModel" class="num-input wide-input">
+              <option value="large-v3-turbo" data-i18n="capModelTurbo" selected>large-v3-turbo (fast &amp; accurate)</option>
+              <option value="large-v3" data-i18n="capModelV3">large-v3 (max accuracy)</option>
+              <option value="small">small (خفيف · light)</option>
+            </select>
+          </div>
+        </div>
+        <div id="capExtraOpts"></div>
+        <div class="control-group">
+          <div class="control-label-row cap-words-header">
+            <label data-i18n="capMaxWordsLabel">Words per line</label>
+            <input id="capMaxWords" type="hidden" value="3" />
+          </div>
+          <div id="capWordsGroup" class="words-pill-group" role="radiogroup" aria-label="Words per line">
+            <button type="button" class="words-pill" data-words="auto" data-i18n="capWordsAuto">Auto</button>
+            <button type="button" class="words-pill" data-words="1">1</button>
+            <button type="button" class="words-pill" data-words="2">2</button>
+            <button type="button" class="words-pill active" data-words="3">3</button>
+            <button type="button" class="words-pill" data-words="4">4</button>
+            <button type="button" class="words-pill" data-words="5">5</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <div class="control-label-row">
+            <label data-i18n="capLineModeLabel">Line Grouping</label>
+          </div>
+          <div class="segmented" role="radiogroup" aria-label="Line Grouping Mode">
+            <label class="seg-option">
+              <input type="radio" name="capLineMode" value="smart" checked />
+              <span data-i18n="capModeSmart">Smart / Flexible (±1)</span>
+            </label>
+            <label class="seg-option">
+              <input type="radio" name="capLineMode" value="strict" />
+              <span data-i18n="capModeStrict">Strict Count</span>
+            </label>
+          </div>
+          <div id="capStrictNote" class="ai-note strict-mode-note" data-i18n="capStrictWarnNote" hidden>Strict mode enforces exact word counts per line even mid-sentence, which may affect sentence flow/meaning.</div>
+        </div>
+        <div class="segmented cap-scope-seg" role="radiogroup" aria-label="Caption Scope">
+          <label class="seg-option">
+            <input type="radio" name="capScope" value="inout" checked />
+            <span data-i18n="scopeInOut">In / Out Range</span>
+          </label>
+          <label class="seg-option">
+            <input type="radio" name="capScope" value="full" />
+            <span data-i18n="scopeFull">Full Sequence</span>
+          </label>
+        </div>
+      </section>
+
+      <div class="action-row">
+        <button id="capGenerateBtn" class="btn-primary" type="button" data-i18n="capGenerateBtn">Generate Captions</button>
+        <button id="capCancelBtn" class="btn-ghost btn-cancel" type="button" data-i18n-title="cancelRunTitle" title="Cancel" aria-label="Cancel" hidden>✕</button>
+      </div>
+
+      <section class="card results-card">
+        <div class="card-header">
+          <span class="card-title" data-i18n="capPreviewTitle">Caption Summary</span>
+          <span class="card-header-actions">
+            <span id="capPill" class="pill">0 captions</span>
+          </span>
+        </div>
+        <div id="capStatus" class="status-box">Ready, let's go?</div>
+        <div id="capGeminiNote" class="gemini-run-note" hidden></div>
+        <div id="capSummaryMeta" class="summary-grid" hidden></div>
+        <div id="capSampleCards" class="caption-cards-list" hidden></div>
+      </section>
+
+      <div class="cap-bottom-actions">
+        <button id="capDropTimelineBtn" class="btn-primary btn-drop-it" type="button" data-i18n="capDropTimelineBtn" disabled>Drop it</button>
+      </div>
+    </div>
+
+    <!-- Creator-Built Sound FX Library Tab (Smart Organization, Usage Ranking & Studio UI) -->
+    <div id="tabSound" class="tab-pane" hidden>
+      <section class="card sfx-card">
+        <div class="card-header sfx-card-head">
+          <div class="sfx-head-left">
+            <span class="card-title" data-i18n="sfxTitle">Sound FX Library</span>
+            <span id="sfxCountPill" class="pill">0 SFX</span>
+          </div>
+          <button id="sfxBrowseBtn" class="btn-ghost sfx-add-pill" type="button" data-i18n="sfxBrowseBtn">+ Folder</button>
+        </div>
+
+        <div class="sfx-search-wrap">
+          <input id="sfxSearchInput" type="text" class="num-input font-single-control sfx-search" dir="auto" data-i18n-placeholder="sfxSearchPlaceholder" placeholder="Search sounds, category, format..." />
+          <button id="sfxSearchClearBtn" class="sfx-search-clear" type="button" aria-label="Clear search" hidden>✕</button>
+        </div>
+
+        <div id="sfxQuickTabs" class="sfx-quick-tabs" role="tablist" hidden>
+          <button type="button" class="sfx-quick-pill active" data-view="all" data-i18n="sfxViewAll">All</button>
+          <button type="button" class="sfx-quick-pill" data-view="fav" data-i18n="sfxViewFav">★ Fav</button>
+          <button type="button" class="sfx-quick-pill" data-view="top" data-i18n="sfxViewTop">🔥 Top</button>
+          <button type="button" class="sfx-quick-pill" data-view="recent" data-i18n="sfxViewRecent">Recent</button>
+        </div>
+
+        <div id="sfxFolderPills" class="sfx-folder-pills" hidden></div>
+        <div id="sfxTarget" class="sfx-target" aria-live="polite"><bdi id="sfxTargetText"></bdi></div>
+        <div id="sfxList" class="sfx-list"></div>
+        <div id="sfxListFooter" class="sfx-list-footer" hidden>
+          <span id="sfxShownMeta" class="sfx-shown-meta"></span>
+          <button id="sfxShowMoreBtn" class="btn-ghost sfx-more-btn" type="button" data-i18n="sfxShowMore" hidden>Show more</button>
+        </div>
+      </section>
+      <div id="sfxStatus" class="status-box sfx-status-box" data-i18n="sfxReady">Browse your local SFX folder to build your library.</div>
+      <details class="anim-group sfx-options">
+        <summary data-i18n="sfxOptions">Library options</summary>
+        <div class="anim-group-body sfx-options-body">
+          <div id="sfxFolderChips" class="sfx-folder-chips" hidden></div>
+          <div class="sfx-options-row">
+            <select id="sfxSortSelect" class="num-input sfx-sort-select" aria-label="Sort sounds">
+              <option value="smart" data-i18n="sfxSortSmart" selected>Most Used</option>
+              <option value="recent" data-i18n="sfxSortRecent">Recent</option>
+              <option value="name" data-i18n="sfxSortName">A → Z</option>
+            </select>
+            <div id="sfxGroupModeBar" class="sfx-mode-switch" role="radiogroup" aria-label="Grouping mode">
+              <label class="sfx-mode-opt" title="Smart categories">
+                <input type="radio" name="sfxGroupMode" value="smart" checked />
+                <span data-i18n="sfxModeSmartShort">Smart</span>
+              </label>
+              <label class="sfx-mode-opt" title="Disk folders">
+                <input type="radio" name="sfxGroupMode" value="disk" />
+                <span data-i18n="sfxModeDiskShort">Folders</span>
+              </label>
+            </div>
+            <button id="sfxDedupeBtn" class="btn-ghost sfx-mini-toggle active" type="button" data-i18n="sfxDedupeBtn" data-i18n-title="sfxDedupeTitle" title="Hide duplicate MP3 when WAV exists" aria-pressed="true">WAV+</button>
+            <button id="sfxRescanBtn" class="btn-ghost sfx-icon-act" type="button" data-i18n-title="sfxRescanTitle" title="Rescan folders" aria-label="Rescan">↻</button>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <!-- Animation & AE-Style Graph Editor Tab (Premiere Pro + After Effects) -->
+    <div id="tabAnimation" class="tab-pane" hidden>
+      <section class="card anim-main-card">
+        <div class="card-header">
+          <span class="card-title" data-i18n="tabAnimation">Animation</span>
+        </div>
+
+        <!-- Live Motion Visual Preview Stage -->
+        <div id="animLiveStage" class="anim-live-stage" title="Click to replay preview">
+          <div id="animPreviewTarget" class="anim-preview-target" dir="auto">MVP ✦ حركة</div>
+          <button id="animReplayBtn" class="btn-ghost anim-replay-btn" type="button" title="Replay">↻</button>
+        </div>
+
+        <!-- Collapsible 1: Motion Preset & Reveal Mode -->
+        <details id="animPresetList" class="anim-group">
+          <summary><span data-i18n="animPresetLabel">Motion Preset</span>: <strong id="animPresetCurrent" class="anim-current"></strong></summary>
+          <div class="anim-group-body">
+            <div id="animPresetGrid" class="anim-preset-grid">
+              <button type="button" class="btn-ghost anim-preset active" data-preset="pop">
+                <span class="anim-mini" data-mini="pop" dir="ltr"></span>
+                <span data-i18n="presetPop">Bounce</span>
+              </button>
+              <button type="button" class="btn-ghost anim-preset" data-preset="blur">
+                <span class="anim-mini" data-mini="blur" dir="ltr"></span>
+                <span data-i18n="presetBlur">Blur In</span>
+              </button>
+              <button type="button" class="btn-ghost anim-preset" data-preset="type">
+                <span class="anim-mini" data-mini="type" dir="ltr"></span>
+                <span data-i18n="presetType">Typewriter</span>
+              </button>
+              <button type="button" class="btn-ghost anim-preset" data-preset="slide">
+                <span class="anim-mini" data-mini="slide" dir="ltr"></span>
+                <span data-i18n="presetSlide">Slide + Fade</span>
+              </button>
+            </div>
+
+            </div>
+        </details>
+
+        <div id="animDirRow" class="field-stack">
+              <label class="field-label" data-i18n="animDirLabel">Direction</label>
+              <div id="animDirGroup" class="segmented anim-four-seg" role="radiogroup">
+                <label class="seg-option"><input type="radio" name="animDir" value="up" checked /><span data-i18n="dirUp">Up ↑</span></label>
+                <label class="seg-option"><input type="radio" name="animDir" value="down" /><span data-i18n="dirDown">Down ↓</span></label>
+                <label class="seg-option"><input type="radio" name="animDir" value="left" /><span data-i18n="dirLeft">Left ←</span></label>
+                <label class="seg-option"><input type="radio" name="animDir" value="right" /><span data-i18n="dirRight">Right →</span></label>
+              </div>
+            </div>
+
+            <div id="animByRow" class="field-stack">
+              <label class="field-label" data-i18n="animByLabel">Animate By</label>
+              <div class="segmented anim-three-seg" role="radiogroup" aria-label="Animate By">
+                <label class="seg-option"><input type="radio" name="animBy" value="line" /><span data-i18n="animByLine">Line / Clip</span></label>
+                <label class="seg-option"><input type="radio" name="animBy" value="word" checked /><span data-i18n="animByWord">Word</span></label>
+                <label id="animByCharOpt" class="seg-option"><input type="radio" name="animBy" value="char" /><span data-i18n="animByChar">Character</span></label>
+              </div>
+            </div>
+          
+
+        <!-- Collapsible 2: Explicit Manual IN & OUT Controls -->
+        <details class="anim-group">
+          <summary data-i18n="animTimingGroupTitle">Manual IN / OUT Timing</summary>
+          <div class="anim-group-body">
+            <div class="anim-io-grid">
+              <div class="anim-io-box">
+                <label class="checkbox-label">
+                  <input id="animEnableIn" type="checkbox" checked />
+                  <strong data-i18n="animInCheck">IN</strong>
+                </label>
+                <input id="animDuration" type="number" min="0.08" max="4.0" step="0.05" value="0.45" class="num-input" dir="ltr" title="IN Duration (s)" />
+              </div>
+              <div class="anim-io-box">
+                <label class="checkbox-label">
+                  <input id="animEnableOut" type="checkbox" />
+                  <strong data-i18n="animOutCheck">OUT</strong>
+                </label>
+                <input id="animOutDuration" type="number" min="0.08" max="4.0" step="0.05" value="0.35" class="num-input" dir="ltr" title="OUT Duration (s)" disabled />
+              </div>
+            </div>
+
+            <div id="animStaggerRow" class="field-stack">
+              <div class="control-label-row">
+                <label for="animStagger" data-i18n="animStaggerLabel">Stagger (%)</label>
+                <span id="animStaggerVal" class="mono" dir="ltr">40%</span>
+              </div>
+              <input id="animStagger" type="range" min="0" max="90" step="1" value="40" dir="ltr" />
+            </div>
+          </div>
+        </details>
+
+        <!-- Collapsible 3: Custom Motion Parameters (Start Opacity, Distance, Scale, Blur, Word Delay) -->
+        <div id="animTravelRow" class="control-label-row">
+          <label class="field-label" for="animTravelPx" data-i18n="paramTravelDist">Travel Offset (px)</label>
+          <input id="animTravelPx" type="number" min="0" max="400" step="2" value="0" class="num-input anim-small-num" dir="ltr" title="0 = auto" placeholder="auto" />
+        </div>
+        <div id="animBlurRow" class="control-label-row">
+          <label class="field-label" for="animBlurAmt" data-i18n="paramBlurAmt">Blur Strength</label>
+          <input id="animBlurAmt" type="number" min="0" max="100" step="2" value="32" class="num-input anim-small-num" dir="ltr" />
+        </div>
+
+        <!-- Collapsible 4: After Effects-Style Value & Speed Graph Editor -->
+        <details class="anim-group">
+          <summary data-i18n="animGraphGroupTitle">After Effects Graph Editor</summary>
+          <div class="anim-group-body">
+            <div class="ae-graph-topbar">
+              <div class="segmented ae-graph-mode-seg" role="radiogroup">
+                <label class="seg-option">
+                  <input type="radio" name="animGraphMode" value="value" checked />
+                  <span data-i18n="graphModeValue">Value Graph</span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="animGraphMode" value="speed" />
+                  <span data-i18n="graphModeSpeed">Speed Graph</span>
+                </label>
+              </div>
+              <span id="animEaseReadout" class="mono ae-ease-readout" dir="ltr">Out 66% · In 64%</span>
+            </div>
+
+            <div class="anim-graph-wrap">
+              <svg id="animGraphSvg" class="anim-graph-svg" viewBox="0 0 156 124" width="156" height="124">
+                <!-- Grid & Axes -->
+                <line x1="22" y1="18" x2="144" y2="18" class="ae-grid-line" />
+                <line x1="22" y1="62" x2="144" y2="62" class="ae-grid-line" />
+                <line x1="22" y1="106" x2="144" y2="106" class="ae-axis-line" />
+                <line x1="22" y1="14" x2="22" y2="106" class="ae-axis-line" />
+                <line x1="83" y1="18" x2="83" y2="106" class="ae-grid-line" />
+                <line x1="144" y1="18" x2="144" y2="106" class="ae-grid-line" />
+                <text id="aeAxisTopLbl" x="4" y="21" class="ae-axis-txt">100</text>
+                <text id="aeAxisMidLbl" x="8" y="65" class="ae-axis-txt">50</text>
+                <text x="12" y="108" class="ae-axis-txt">0</text>
+                <!-- Shaded area under Speed Graph -->
+                <path id="graphSpeedArea" d="" class="ae-speed-area" />
+                <!-- Reference baseline / diagonal -->
+                <line id="graphRefLine" x1="22" y1="106" x2="144" y2="18" class="graph-diag" />
+                <!-- AE Tangent Handle Lines -->
+                <line id="graphLine1" x1="22" y1="106" x2="56" y2="30" class="ae-tangent-line" />
+                <line id="graphLine2" x1="144" y1="18" x2="100" y2="18" class="ae-tangent-line" />
+                <!-- Main Value or Speed Curve -->
+                <path id="graphCurvePath" d="M 22 106 C 56 30, 100 18, 144 18" class="ae-main-curve" />
+                <!-- AE Keyframe Diamonds at Start & End -->
+                <rect id="graphKfStart" x="19" y="103" width="6" height="6" transform="rotate(45 22 106)" class="ae-kf-diamond" />
+                <rect id="graphKfEnd" x="141" y="15" width="6" height="6" transform="rotate(45 144 18)" class="ae-kf-diamond" />
+                <text id="aeSpeedUnit" x="26" y="16" class="ae-axis-txt"></text>
+                <!-- Draggable AE Tangent Knobs -->
+                <circle id="graphP1" cx="56" cy="30" r="5.5" class="ae-handle-knob" />
+                <circle id="graphP2" cx="100" cy="18" r="5.5" class="ae-handle-knob" />
+              </svg>
+
+              <div class="anim-graph-side">
+                <div class="ae-inf-sliders">
+                  <div class="ae-inf-row">
+                    <span class="ae-inf-lbl" data-i18n="easeOutInf">Ease Out</span>
+                    <input id="aeOutInfRange" type="range" min="10" max="95" step="1" value="66" dir="ltr" />
+                  </div>
+                  <div class="ae-inf-row">
+                    <span class="ae-inf-lbl" data-i18n="easeInInf">Ease In</span>
+                    <input id="aeInInfRange" type="range" min="10" max="95" step="1" value="64" dir="ltr" />
+                  </div>
+                </div>
+                <div class="anim-curve-presets">
+                  <button type="button" class="btn-ghost ai-mini-btn curve-preset-btn" data-curve="0.22,1,0.36,1" data-i18n="curveSnappy">Snappy</button>
+                  <button type="button" class="btn-ghost ai-mini-btn curve-preset-btn" data-curve="0.34,1.38,0.64,1" data-i18n="curveOvershoot">Overshoot</button>
+                  <button type="button" class="btn-ghost ai-mini-btn curve-preset-btn" data-curve="0.65,0,0.35,1" data-i18n="curveSmooth">Smooth S</button>
+                  <button type="button" class="btn-ghost ai-mini-btn curve-preset-btn" data-curve="0.14,1,0.22,1" data-i18n="curveExpo">Expo</button>
+                </div>
+                <div class="anim-save-graph-row">
+                  <input id="animGraphNameInput" type="text" class="num-input anim-graph-name" dir="auto" data-i18n-placeholder="graphNamePh" placeholder="Graph name..." />
+                  <button id="animSaveGraphBtn" class="btn-ghost ai-mini-btn" type="button" data-i18n="saveGraphBtn">Save</button>
+                </div>
+              </div>
+            </div>
+            <div id="animSavedGraphsList" class="anim-saved-graphs"></div>
+          </div>
+        </details>
+      </section>
+
+      <div class="action-row ai-action-row">
+        <button id="animApplySelBtn" class="btn-primary" type="button" data-i18n="animApplySel">Apply to Selected</button>
+        <button id="animApplyAllBtn" class="btn-ghost ai-remove-btn" type="button" data-i18n="animApplyAll">Apply to All</button>
+      </div>
+      <div id="animStatus" class="status-box" data-i18n="animReady">Select a layer/clip, or drop captions first.</div>
+    </div>
+
+    <div id="tabSettings" class="tab-pane" hidden>
+      <section class="card">
+        <div class="card-header settings-header">
+          <span class="card-title" data-i18n="settingsTitle">Settings</span>
+          <button id="settingsBackBtn" class="btn-ghost" type="button" data-i18n="settingsBackBtn">← Back</button>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-row-label">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <circle cx="8" cy="8" r="6"></circle>
+              <path d="M8 2a6 6 0 0 1 0 12V2z" fill="currentColor" stroke="none"></path>
+            </svg>
+            <span data-i18n="bgLabel">Creator Theme</span>
+          </div>
+          <div class="bg-swatch-grid" role="group" aria-label="Creator Themes">
+            <button type="button" class="btn-ghost bg-preset-btn active" data-bg="obsidian">
+              <span class="bg-dot" style="background:linear-gradient(135deg,#111216,#2d8ceb);"></span>
+              <span data-i18n="bgObsidian">Obsidian Pro</span>
+            </button>
+            <button type="button" class="btn-ghost bg-preset-btn" data-bg="midnight">
+              <span class="bg-dot" style="background:linear-gradient(135deg,#0f1523,#6e94e8);"></span>
+              <span data-i18n="bgMidnight">Deep Midnight</span>
+            </button>
+            <button type="button" class="btn-ghost bg-preset-btn" data-bg="mocha">
+              <span class="bg-dot" style="background:linear-gradient(135deg,#1b1615,#d8a95a);"></span>
+              <span data-i18n="bgMocha">Warm Mocha</span>
+            </button>
+            <button type="button" class="btn-ghost bg-preset-btn" data-bg="nord">
+              <span class="bg-dot" style="background:linear-gradient(135deg,#1d232d,#7ec4cf);"></span>
+              <span data-i18n="bgNord">Nord Frost</span>
+            </button>
+            <button type="button" class="btn-ghost bg-preset-btn" data-bg="emerald">
+              <span class="bg-dot" style="background:linear-gradient(135deg,#111916,#5fae8c);"></span>
+              <span data-i18n="bgEmerald">Emerald Studio</span>
+            </button>
+            <button type="button" class="btn-ghost bg-preset-btn" data-bg="graphite">
+              <span class="bg-dot" style="background:linear-gradient(135deg,#1d1c1e,#d4849a);"></span>
+              <span data-i18n="bgGraphite">Graphite Velvet</span>
+            </button>
+            <button type="button" class="btn-ghost bg-preset-btn" data-bg="cyber">
+              <span class="bg-dot" style="background:linear-gradient(135deg,#131122,#a48fff);"></span>
+              <span data-i18n="bgCyber">Cyberpunk Indigo</span>
+            </button>
+            <button type="button" class="btn-ghost bg-preset-btn" data-bg="slate">
+              <span class="bg-dot" style="background:linear-gradient(135deg,#181d25,#7a98d1);"></span>
+              <span data-i18n="bgSlate">Classic Slate</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-row-label"><span data-i18n="accentLabel">Accent Color</span></div>
+          <div class="accent-swatch-grid" role="group" aria-label="Accent colors">
+            <button type="button" class="accent-swatch active" data-accent="classic" style="background:#388bfd;" data-i18n-title="accentClassic" title="Studio Blue"></button>
+            <button type="button" class="accent-swatch" data-accent="slate" style="background:#7a98d1;" data-i18n-title="accentSlate" title="Slate Blue"></button>
+            <button type="button" class="accent-swatch" data-accent="cyan" style="background:#5bc0cf;" data-i18n-title="accentCyan" title="Nord Cyan"></button>
+            <button type="button" class="accent-swatch" data-accent="emerald" style="background:#5fae8c;" data-i18n-title="accentEmerald" title="Emerald"></button>
+            <button type="button" class="accent-swatch" data-accent="lavender" style="background:#9d8df2;" data-i18n-title="accentLavender" title="Cyber Violet"></button>
+            <button type="button" class="accent-swatch" data-accent="amber" style="background:#d8a95a;" data-i18n-title="accentAmber" title="Warm Amber"></button>
+            <button type="button" class="accent-swatch" data-accent="rose" style="background:#d4849a;" data-i18n-title="accentRose" title="Velvet Rose"></button>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="ai-two-col">
+            <div class="field-stack">
+              <label class="field-label" for="uiFontSelect" data-i18n="uiFontLabel">Font</label>
+              <select id="uiFontSelect" class="num-input font-single-control">
+                <option value="apple" data-i18n="fontApple">Apple / iPhone (SF Pro)</option>
+                <option value="default" data-i18n="fontDefault" selected>Segoe UI (Default)</option>
+                <option value="cairo" data-i18n="fontCairo">Cairo</option>
+                <option value="tajawal" data-i18n="fontTajawal">Tajawal</option>
+                <option value="device">خط من الجهاز… / From device</option>
+              </select>
+            </div>
+            <div class="field-stack">
+              <input id="uiFontFileInput" type="file" accept=".ttf,.otf" style="display:none" />
+              <button id="uiFontPickBtn" class="btn-ghost" type="button" style="display:none">اختيار ملف خط / Choose font</button>
+              <span class="field-label" data-i18n="uiScaleLabel">Font Size</span>
+              <div class="scale-stepper" dir="ltr">
+                <button id="fontScaleDownBtn" class="btn-ghost scale-btn" type="button" aria-label="Decrease font size">−</button>
+                <span id="fontScaleVal" class="scale-val">100%</span>
+                <button id="fontScaleUpBtn" class="btn-ghost scale-btn" type="button" aria-label="Increase font size">+</button>
+                <button id="fontScaleResetBtn" class="btn-ghost scale-btn" type="button" data-i18n-title="resetPresetTitle" title="Reset">↺</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <span class="settings-row-label" data-i18n="storageSectionTitle">Local Storage Folder</span>
+          <label for="aiDataDirInput" class="ai-note" data-i18n="aiDataDirLabel">MVP data folder (off C:)</label>
+          <div class="browse-input-row">
+            <input id="aiDataDirInput" type="text" class="num-input font-single-control" dir="ltr" placeholder="D:\CutLine_Data" autocomplete="off" />
+            <button id="aiDataDirBrowseBtn" class="btn-ghost" type="button" data-i18n="browseBtn">Browse</button>
+          </div>
+          <div class="gemini-key-actions">
+            <button id="aiSettingsSaveBtn" class="btn-primary" type="button" data-i18n="aiSaveBtn">Save</button>
+            <span id="aiSettingsMsg" class="ai-note"></span>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-row-between">
+            <span class="settings-row-label" data-i18n="acctSectionTitle">Account &amp; Activation</span>
+            <span id="licStatusBadge" class="pill ai-badge-free" data-i18n="licActivePill">Active</span>
+          </div>
+          <div class="acct-info-box">
+            <div class="seq-row">
+              <span class="muted" data-i18n="acctUserLabel">Username:</span>
+              <span id="settingsAcctUser" class="acct-val" dir="auto">—</span>
+            </div>
+            <div class="seq-row">
+              <span class="muted" data-i18n="acctEmailLabel">Email:</span>
+              <span id="settingsAcctEmail" class="mono acct-val" dir="ltr">—</span>
+            </div>
+          </div>
+          <div class="gemini-key-actions">
+            <button id="licLogoutBtn" class="btn-ghost cap-act-del" type="button" data-i18n="licLogoutBtn">Logout / Reset Activation</button>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-row-between">
+            <span class="settings-row-label">
+              <span data-i18n="updSectionTitle">Updates &amp; Version</span>
+              <span id="appVersionLabel" class="pill" dir="ltr">v2.3.0</span>
+            </span>
+            <button id="settingsCheckUpdateBtn" class="btn-ghost" type="button" data-i18n="checkUpdateBtn">Check for Updates</button>
+          </div>
+          <div id="updateStatusBox" class="ai-note" hidden></div>
+          <div id="updateReleaseCard" class="upd-release-card" hidden>
+            <div class="upd-release-head">
+              <span id="updateNewVerBadge" class="pill ai-badge-tier" dir="ltr">v2.1.1</span>
+              <button id="updateNowBtn" class="btn-primary upd-now-btn" type="button" data-i18n="updateNowBtn">Update Now</button>
+            </div>
+            <div id="updateReleaseNotes" class="upd-release-notes" dir="auto"></div>
+          </div>
+        </div>
+
+        <div class="settings-section" style="display:none">
+          <div class="settings-row-between">
+            <span class="settings-row-label" data-i18n="diagSectionTitle">System &amp; Diagnostics</span>
+            <button id="diagRefreshBtn" class="btn-ghost ai-mini-btn" type="button" title="Refresh status">↻</button>
+          </div>
+          <div class="diag-grid">
+            <div class="diag-item">
+              <span class="muted">FFmpeg</span>
+              <span id="diagFfmpegBadge" class="pill" dir="ltr">Checking…</span>
+            </div>
+            <div class="diag-item">
+              <span class="muted">Python / Whisper</span>
+              <span id="diagWhisperBadge" class="pill" dir="ltr">Checking…</span>
+            </div>
+          </div>
+          <div class="gemini-key-actions">
+            <button id="copyDiagnosticsBtn" class="btn-ghost ai-wide-btn" type="button" data-i18n="copyDiagBtn">Copy Diagnostics</button>
+          </div>
+          <div id="diagCopyMsg" class="ai-note" hidden></div>
+        </div>
+      </section>
+    </div>
+
+    <div id="capProofPopover" class="proof-popover" hidden></div>
+
+    <!-- First-Launch CutLine OTP Activation Gate (Supabase Auth + Telegram RPC) -->
+    <div id="licenseGateOverlay" class="license-overlay" hidden>
+      <div class="card license-modal">
+        <div class="auth-hero">
+          <div class="auth-brand-row">
+            <span class="auth-brand-title">MVP</span>
+            <span class="brand-dot" aria-hidden="true"></span>
+          </div>
+          <p class="auth-arabic-sub" dir="rtl">مساء الجمال</p>
+        </div>
+
+        <!-- Step 1: Username + Email -->
+        <div id="authStep1" class="auth-step">
+          <div class="field-stack">
+            <label class="field-label" for="authUsernameInput">اسم المستخدم / Username</label>
+            <input id="authUsernameInput" type="text" class="num-input font-single-control" dir="auto" placeholder="Your name / اسمك" autocomplete="off" />
+          </div>
+          <div class="field-stack">
+            <label class="field-label" for="authEmailInput">الإيميل / Email</label>
+            <input id="authEmailInput" type="email" class="num-input font-single-control" dir="ltr" placeholder="you@example.com" autocomplete="off" />
+          </div>
+          <button id="authSubmitBtn" class="btn-primary auth-primary-btn" type="button" >دخول / Enter</button>
+        </div>
+
+        <!-- Step 2: 6-digit OTP Verification -->
+        <div id="authStep2" class="auth-step" hidden>
+          <div id="authSentEmailNote" class="ai-note auth-sent-note" dir="auto"></div>
+          <div class="field-stack">
+            <label class="field-label" for="authOtpInput" data-i18n="authOtpLabel">رمز التحقق / Code</label>
+            <input id="authOtpInput" type="text" inputmode="numeric" maxlength="8" class="num-input font-single-control auth-otp-input" dir="ltr" placeholder="000000" autocomplete="one-time-code" />
+          </div>
+          <button id="authVerifyBtn" class="btn-primary auth-primary-btn" type="button">تأكيد / Verify</button>
+          <div class="auth-secondary-row">
+            <button id="authResendBtn" class="btn-ghost" type="button" data-i18n="authResendBtn">إعادة إرسال / Resend</button>
+            <button id="authChangeEmailBtn" class="btn-ghost" type="button" data-i18n="authChangeEmailBtn">تغيير الإيميل / Change Email</button>
+          </div>
+        </div>
+
+        <div id="licGateStatus" class="status-box gemini-status-note" hidden></div>
+      </div>
+    </div>
+
+    <footer class="panel-footer">
+      <span class="signature" dir="ltr"><i></i><span>by <b>youssif.mvp</b></span><i></i></span>
+    </footer>
+  </div>
+
+  <script src="CSInterface.js"></script>
+  <script src="index.js"></script>
+  <script src="cap_extra.js"></script>
+  <script src="wave.js"></script>
+  <script src="level_meter.js"></script>
+  <script src="cut_preview.js"></script>
+  <script src="captions.js"></script>
+  <script src="animation.js"></script>
+  <script src="sound_fx.js"></script>
+  <script src="tab_order.js"></script>
+  <script src="updater_auth.js"></script>
+  <script src="ui_v3.js"></script>
+  <script src="brands.js"></script>
+  <script src="feedback.js"></script>
+  <script src="fx.js"></script>
+  <script src="bench.js"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+/* CutLine — motion and interaction. Delete the fx.css / fx.js lines in index.html to turn it off. */
+@media (prefers-reduced-motion: no-preference) {
+  button, .br-client, .br-swatch, input, select, textarea {
+    transition: transform .16s cubic-bezier(.3, 1.6, .5, 1), box-shadow .2s, border-color .2s, background-color .2s, filter .2s;
+  }
+  button:not(:disabled):hover { transform: translateY(-2px); filter: brightness(1.12); }
+  button:not(:disabled):active { transform: scale(.94); transition-duration: .06s; }
+  .btn-primary:not(:disabled):hover { box-shadow: 0 6px 20px -6px var(--accent); }
+  .btn-primary { position: relative; overflow: hidden; }
+  .btn-primary::after {
+    content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .28), transparent);
+    transform: skewX(-20deg); pointer-events: none;
+  }
+  .btn-primary:not(:disabled):hover::after { animation: fx-shine .7s ease; }
+  .tab-btn.active { animation: fx-pop .3s ease; }
+  .icon-btn:not(:disabled):hover { transform: translateY(-2px) rotate(-8deg) scale(1.08); }
+  input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 3px var(--accent-glow); }
+  .card { transition: box-shadow .25s; }
+  .card:hover { box-shadow: 0 8px 24px -14px var(--accent); }
+  .br-client:hover { transform: translateY(-2px) scale(1.01); box-shadow: 0 8px 20px -12px var(--accent); }
+  .br-client:hover .br-avatar { transform: scale(1.12) rotate(6deg); }
+  .br-avatar { transition: transform .25s cubic-bezier(.3, 1.8, .5, 1); }
+  .br-client { animation: fx-in .35s ease backwards; }
+  .br-client:nth-of-type(2) { animation-delay: .05s; }
+  .br-client:nth-of-type(3) { animation-delay: .1s; }
+  .br-client:nth-of-type(4) { animation-delay: .15s; }
+  .br-client:nth-of-type(n+5) { animation-delay: .2s; }
+  .br-over { transform: scale(1.03); animation: fx-glow .9s ease infinite alternate; }
+  .fx-ripple {
+    position: fixed; z-index: 99999; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
+    border: 2px solid var(--accent); pointer-events: none; animation: fx-ripple .45s ease-out forwards;
+  }
+}
+.br-plus { justify-content: center; border-style: dashed; }
+.br-plus .br-avatar { font-size: 1.6rem; }
+.br-newname { width: 100%; box-sizing: border-box; min-height: 60px; margin-bottom: 8px; }
+@keyframes fx-shine { to { left: 130%; } }
+@keyframes fx-pop { 50% { transform: scale(1.08); } }
+@keyframes fx-in { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+@keyframes fx-glow { to { box-shadow: 0 0 18px -2px var(--accent); } }
+@keyframes fx-ripple { to { transform: scale(4); opacity: 0; } }
+
+/* a light tint on whatever the mouse is over (laid over the button's own colour) */
+button:not(.btn-primary):not(.br-thumb):not(:disabled):hover, .seg-option:hover > span {
+  background-image: linear-gradient(var(--accent-glow), var(--accent-glow));
+}
+.hv:hover { background-image: linear-gradient(var(--accent-glow), var(--accent-glow)); }
+
+/* grow a little under the mouse; small buttons grow more than wide ones */
+@media (prefers-reduced-motion: no-preference) {
+  button:not(:disabled):hover { transform: translateY(-1px) scale(1.04); }
+  .btn-primary:not(:disabled):hover, .pb-head:not(:disabled):hover, .br-sec-head:hover, .undo-btn:not(:disabled):hover { transform: scale(1.015); }
+  #tabSound button:not(:disabled):hover, #tabSound .sfx-mode-opt:hover { transform: scale(1.1); }
+  #tabSound .sfx-insert-btn:hover, #tabSound .sfx-more-btn:hover { transform: scale(1.04); }
+  #tabSound .sfx-row { transition: transform .15s, background-color .2s; }
+  #tabSound .sfx-row:hover { transform: scale(1.015); background-image: linear-gradient(var(--accent-glow), var(--accent-glow)); }
+  .seg-option > span { transition: transform .16s; }
+  .seg-option:hover > span { transform: scale(1.04); }
+  button:not(:disabled):active { transform: scale(.94); }
+}
+.pb-head, .br-sec-head { border-radius: 12px; }

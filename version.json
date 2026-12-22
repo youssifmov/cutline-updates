@@ -1,0 +1,21 @@
+{
+  "version": "2.3.0",
+  "channel": "stable",
+  "files": [
+    "cep_extension/version.json",
+    "cep_extension/CSXS/manifest.xml",
+    "cep_extension/jsx/host.jsx",
+    "cep_extension/client/index.html",
+    "cep_extension/client/styles.css",
+    "cep_extension/client/index.js",
+    "cep_extension/client/captions.js",
+    "cep_extension/client/animation.js",
+    "cep_extension/client/sound_fx.js",
+    "cep_extension/client/updater_auth.js",
+    "cep_extension/bridge/cep_bridge_fallback.py",
+    "audio_analyzer.py",
+    "cep_bridge.py",
+    "caption_engine.py",
+    "bootstrap_deps.py"
+  ]
+}

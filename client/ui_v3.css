@@ -1,0 +1,161 @@
+/* CutLine UI v3 - loaded after theme.css */
+body.v3 { padding-bottom: 82px; }
+body.v3 .subtitle { display: none; }
+body.v3 .card { border: 0; border-radius: 16px; background: var(--surface); transition: transform .2s; }
+body.v3 .tabs { background: var(--surface); }
+body.v3 .tab-pane:not([hidden]) { animation: v3rise .28s ease; }
+body.v3 button { transition: background .2s, border-color .2s, transform .12s, opacity .2s; }
+body.v3 button:active:not(:disabled) { transform: scale(.97); }
+
+/* two hover boxes side by side */
+.hv-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 8px; }
+.hv { position: relative; height: 62px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); }
+.hv:hover, .hv:focus-within { border-color: var(--accent); }
+.hv-title { display: block; text-align: center; padding-top: 7px; font-size: .78rem; color: var(--muted); }
+body.v3 .hv .segmented { display: block; margin: 0; padding: 0; background: none; border: 0; }
+body.v3 .hv .seg-option { display: block; }
+body.v3 .hv .seg-option span { background: none; box-shadow: none; color: var(--text); font-weight: 700; font-size: 1rem; padding: 6px; white-space: normal; }
+body.v3 .hv .seg-option:not(.hv-on) { display: none; position: absolute; top: 100%; left: -1px; right: -1px; z-index: 20; padding-top: 4px; }
+body.v3 .hv .seg-option:not(.hv-on) span { border: 1px solid var(--accent); border-radius: 12px; background: var(--surface-alt); padding: 13px 6px; box-shadow: 0 12px 26px rgba(0,0,0,.6); }
+body.v3 .hv:hover:not(.picked) .seg-option:not(.hv-on), body.v3 .hv.open .seg-option:not(.hv-on) { display: block; animation: v3drop .18s ease; }
+
+/* presets */
+.pb { margin: 0 0 8px; border-radius: 12px; background: var(--bg); }
+.pb-head { display: flex; width: 100%; min-height: 42px; align-items: center; justify-content: space-between; padding: 0 14px; border: 0; background: none; color: var(--text); font-weight: 700; cursor: pointer; }
+.pb-head::after { content: ""; width: 8px; height: 8px; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .25s; }
+.pb.open .pb-head::after { transform: rotate(225deg); }
+.pb-panel { display: none; padding: 0 8px 8px; }
+.pb.open .pb-panel { display: block; animation: v3drop .2s ease; }
+.pb-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+.pb-chip { min-height: 40px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--text); cursor: pointer; }
+.pb-chip.on { border-color: var(--accent); background: var(--surface-alt); }
+.pb select { display: none; }
+
+/* manual level + voice sample: always visible */
+body.v3 #lmDetails > summary { pointer-events: none; list-style: none; }
+body.v3 #lmDetails > summary::-webkit-details-marker { display: none; }
+body.v3 .lm-act-main { display: none; }
+body.v3 .lm-actions { grid-template-columns: 1fr 1fr; }
+body.v3 .vq-main { border: 1px dashed var(--accent); color: var(--accent); min-height: 42px; }
+
+/* after-cut card */
+.ac-card[hidden] { display: none; }
+.ac-strip { display: flex; gap: 2px; height: 56px; margin: 12px 0 8px; }
+.ac-piece { flex-basis: 0; min-width: 0; padding: 0; border: 0; border-radius: 4px; background: var(--accent); cursor: pointer; }
+.ac-piece.gap { background: var(--surface-alt); }
+.ac-piece.on { background: #ff7a66; }
+.ac-hint { margin: 0 0 10px; font-size: .85rem; color: var(--muted); line-height: 1.6; }
+.ac-warn { margin: 8px 0 0; color: #ffb454; font-size: .85rem; }
+.ac-go { flex: 1 1 0; min-width: 0; min-height: 48px; } .ac-go[hidden] { display: none; }
+
+/* preview: how the timeline will look */
+.cp-result-label { margin: 8px 0 4px; font-size: .8rem; color: var(--muted); }
+.cp-result { display: flex; gap: 2px; height: 22px; }
+.cp-result i { flex-basis: 0; min-width: 0; border-radius: 3px; background: var(--accent); }
+.cp-result i.gap { background: #ff7a66; opacity: .6; }
+
+/* undo bar */
+.undo-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; flex-wrap: wrap; gap: 14px; padding: 9px 13px 11px; background: var(--surface); border-top: 1px solid var(--border); }
+.undo-btn { flex: 1 1 0; min-width: 0; min-height: 48px; border: 2px solid #ffb454; border-radius: 12px; background: transparent; color: #ffb454; font-size: 1rem; font-weight: 800; cursor: pointer; }
+.undo-btn:disabled { background: transparent; border-color: var(--border); color: var(--muted); cursor: default; }
+.undo-note { flex-basis: 100%; font-size: .82rem; color: var(--muted); text-align: center; margin-bottom: -6px; }
+.undo-note:empty { display: none; }
+
+@keyframes v3rise { from { transform: translateY(8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes v3drop { from { transform: translateY(-6px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { body.v3 * { animation: none !important; transition: none !important; } }
+.ac-review { width: 100%; min-height: 44px; margin-top: 8px; font-weight: 700; } .ac-review-note:empty { display: none; }
+
+/* Animation tab hidden for now */
+body #tabBtnAnim{display:none !important}
+
+/* Clients tab */
+.br-brief { margin: 0 0 12px; line-height: 1.7; font-size: .92rem; color: var(--text); }
+.br-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.br-chips .pb-chip, .br-add { padding: 0 14px; }
+.br-row { display: flex; gap: 6px; margin-top: 8px; }
+.br-input { flex: 1; min-width: 0; min-height: 40px; padding: 0 10px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg); color: var(--text); }
+.br-pick { width: 44px; height: 40px; padding: 0; border: 1px solid var(--border); border-radius: 9px; background: none; }
+.br-grow { flex: 1; }
+.br-title { margin: 16px 0 6px; font-size: .85rem; color: var(--muted); }
+.br-colors { display: flex; flex-wrap: wrap; gap: 6px; }
+.br-color { display: flex; border-radius: 9px; background: var(--bg); overflow: hidden; }
+.br-swatch { min-height: 40px; padding: 0 10px; border: 0; border-bottom: 8px solid; background: none; color: var(--text); cursor: pointer; }
+.br-x, .br-change { border: 0; background: none; color: var(--muted); cursor: pointer; }
+.br-file { display: block; width: 100%; min-height: 42px; margin-bottom: 6px; padding: 0 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg); color: var(--text); text-align: start; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.br-file:hover { border-color: var(--accent); }
+.br-hint { margin: 10px 0; color: var(--muted); line-height: 1.6; }
+.br-wide { width: 100%; }
+.br-change { display: block; margin: 14px auto 0; font-size: .8rem; }
+
+.br-pinrow { display: flex; gap: 4px; align-items: flex-start; }
+.br-pinrow .br-file { flex: 1; min-width: 0; }
+.br-pinrow .br-x { min-height: 42px; padding: 0 10px; }
+.br-pins .pb-chip { padding: 0 4px; }
+.br-kit { min-height: 40px; margin-top: 6px; }
+
+.undo-bar .ac-review { flex-basis: 100%; margin: 0; border: 1px solid var(--border); border-radius: 12px; }
+.undo-bar .ac-review[hidden], .undo-bar .ac-review-note[hidden] { display: none; }
+.undo-bar .ac-review-note { flex-basis: 100%; margin: -8px 0; text-align: center; }
+.undo-bar .ac-review:not(:disabled) { color: var(--text); }
+
+#tabRazor > #runBtn { width: 100%; margin-top: 12px; }
+.br-client { display: flex; width: 100%; min-height: 60px; align-items: center; gap: 12px; margin-bottom: 8px; padding: 0 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); color: var(--text); font-size: 1.05rem; font-weight: 700; text-align: start; cursor: pointer; }
+.br-client:hover, .br-over { border-color: var(--accent) !important; }
+.br-client * { pointer-events: none; }
+.br-avatar { display: inline-flex; flex: 0 0 40px; height: 40px; align-items: center; justify-content: center; border-radius: 50%; background: var(--surface-alt) center / cover no-repeat; }
+.br-head { display: flex; align-items: center; gap: 10px; }
+.br-head .br-name { flex: 1; min-width: 0; font-weight: 700; font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; }
+.br-head .br-add { min-height: 36px; } .br-head .br-change { margin: 0; }
+.br-drop { margin-top: 12px; padding: 18px 10px; border: 2px dashed var(--border); border-radius: 12px; text-align: center; color: var(--muted); }
+
+.br-sec { margin-top: 8px; border: 1px solid var(--border); border-radius: 12px; }
+.br-sec-head { display: flex; width: 100%; min-height: 46px; align-items: center; gap: 12px; padding: 0 14px; border: 0; background: none; color: var(--text); font-weight: 700; text-align: start; cursor: pointer; }
+.br-sec-head * { pointer-events: none; }
+.br-sec-title { flex: 1; }
+.br-count { color: var(--muted); font-weight: 400; }
+.br-arrow { width: 7px; height: 7px; border: solid var(--accent); border-width: 2px 2px 0 0; transform: rotate(45deg); transition: transform .2s; }
+[dir="rtl"] .br-arrow { transform: rotate(-135deg); }
+.br-sec.open > .br-sec-head .br-arrow { transform: rotate(135deg); }
+.br-sec-body { padding: 0 10px 10px; }
+.br-pinlabel { align-self: center; }
+.br-sec-line { display: flex; align-items: center; }
+.br-sec-line .br-sec-head { flex: 1; min-width: 0; }
+.br-sec-line .br-x { padding: 0 12px; }
+.br-pinrow { margin-top: 6px; }
+.br-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; margin: 10px 0; }
+.br-tile { position: relative; min-width: 0; }
+.br-thumb { display: flex; width: 100%; height: 78px; align-items: center; justify-content: center; padding: 4px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg) center / contain no-repeat; color: var(--text); cursor: pointer; overflow: hidden; }
+.br-thumb:hover { border-color: var(--accent); }
+body.v3 button.br-thumb:hover { background-color: var(--surface-alt); }
+.br-thumbname { font-size: .75rem; line-height: 1.4; word-break: break-word; pointer-events: none; }
+.br-tilex { position: absolute; top: 2px; right: 2px; width: 20px; height: 20px; padding: 0; border-radius: 50%; background: var(--surface); line-height: 1; opacity: 0; }
+.br-tile:hover .br-tilex { opacity: 1; }
+.br-head .br-change { min-height: 34px; padding: 0 10px; border: 1px solid var(--border); border-radius: 9px; white-space: nowrap; }
+.br-head .br-addfolder { color: var(--accent); border-color: var(--accent); }
+.br-head + .br-newname { min-height: 42px; margin: 8px 0 0; }
+.br-card > .br-addfolder { display: block; margin: 8px auto 0; min-height: 34px; padding: 0 14px; border: 1px solid var(--accent); border-radius: 9px; color: var(--accent); }
+.br-card > .br-addfolder + .br-newname { min-height: 42px; margin: 8px 0 0; }
+/* signature: thin lines, clean type, no box */
+.signature { display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-family: "Avenir Next", "SF Pro Display", -apple-system, "Segoe UI", sans-serif; font-size: 0.68rem; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
+.signature b { font-size: 0.82rem; font-weight: 600; letter-spacing: 0.08em; text-transform: none; color: var(--accent); margin-left: 3px; }
+.signature i { width: 34px; height: 1px; background: linear-gradient(90deg, transparent, var(--accent)); }
+.signature i:last-child { transform: scaleX(-1); }
+
+.key-help { margin: 6px 0; font-size: 0.85rem; text-align: right; }
+.key-help > summary { cursor: pointer; color: var(--accent-hover); list-style: none; }
+.key-help > summary::-webkit-details-marker { display: none; }
+.key-help > summary::after { content: " ▾"; }
+.key-help[open] > summary::after { content: " ▴"; }
+.key-help ol { margin: 6px 0 0; padding-right: 18px; line-height: 1.8; }
+
+.lm-empty { overflow: hidden; isolation: isolate; color: var(--text, #fff); font-weight: 600; text-shadow: 0 1px 6px #000, 0 0 3px #000; }
+.lm-empty::before { content: ""; position: absolute; top: 14%; bottom: 14%; left: 12px; right: 12px; z-index: -1;
+  background: var(--accent-hover); opacity: 0.38;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20360%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cfilter%20id%3D%22b%22%20x%3D%22-5%25%22%20y%3D%22-10%25%22%20width%3D%22110%25%22%20height%3D%22120%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%221.6%22/%3E%3C/filter%3E%3Cg%20filter%3D%22url%28%23b%29%22%3E%3Crect%20x%3D%221%22%20y%3D%2245%22%20width%3D%223%22%20height%3D%2210%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%227%22%20y%3D%2244%22%20width%3D%223%22%20height%3D%2212%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%2213%22%20y%3D%2238%22%20width%3D%223%22%20height%3D%2223%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%2219%22%20y%3D%2239%22%20width%3D%223%22%20height%3D%2221%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%2225%22%20y%3D%2239%22%20width%3D%223%22%20height%3D%2221%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%2231%22%20y%3D%2231%22%20width%3D%223%22%20height%3D%2238%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%2237%22%20y%3D%2218%22%20width%3D%223%22%20height%3D%2264%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%2243%22%20y%3D%2218%22%20width%3D%223%22%20height%3D%2263%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%2249%22%20y%3D%2217%22%20width%3D%223%22%20height%3D%2265%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%2255%22%20y%3D%2230%22%20width%3D%223%22%20height%3D%2239%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%2261%22%20y%3D%2222%22%20width%3D%223%22%20height%3D%2256%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%2267%22%20y%3D%2229%22%20width%3D%223%22%20height%3D%2242%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%2273%22%20y%3D%2232%22%20width%3D%223%22%20height%3D%2236%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%2279%22%20y%3D%2234%22%20width%3D%223%22%20height%3D%2231%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%2285%22%20y%3D%2233%22%20width%3D%223%22%20height%3D%2234%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%2291%22%20y%3D%2219%22%20width%3D%223%22%20height%3D%2261%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%2297%22%20y%3D%2224%22%20width%3D%223%22%20height%3D%2251%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22103%22%20y%3D%2228%22%20width%3D%223%22%20height%3D%2244%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22109%22%20y%3D%2232%22%20width%3D%223%22%20height%3D%2236%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22115%22%20y%3D%2242%22%20width%3D%223%22%20height%3D%2216%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22121%22%20y%3D%2243%22%20width%3D%223%22%20height%3D%2213%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22127%22%20y%3D%2240%22%20width%3D%223%22%20height%3D%2219%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22133%22%20y%3D%2236%22%20width%3D%223%22%20height%3D%2228%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22139%22%20y%3D%2230%22%20width%3D%223%22%20height%3D%2239%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22145%22%20y%3D%2226%22%20width%3D%223%22%20height%3D%2247%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22151%22%20y%3D%2238%22%20width%3D%223%22%20height%3D%2224%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22157%22%20y%3D%2225%22%20width%3D%223%22%20height%3D%2249%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22163%22%20y%3D%2222%22%20width%3D%223%22%20height%3D%2256%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22169%22%20y%3D%2224%22%20width%3D%223%22%20height%3D%2251%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22175%22%20y%3D%2232%22%20width%3D%223%22%20height%3D%2236%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22181%22%20y%3D%2224%22%20width%3D%223%22%20height%3D%2252%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22187%22%20y%3D%2233%22%20width%3D%223%22%20height%3D%2233%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22193%22%20y%3D%2212%22%20width%3D%223%22%20height%3D%2275%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22199%22%20y%3D%2215%22%20width%3D%223%22%20height%3D%2269%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22205%22%20y%3D%2224%22%20width%3D%223%22%20height%3D%2251%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22211%22%20y%3D%2232%22%20width%3D%223%22%20height%3D%2236%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22217%22%20y%3D%2221%22%20width%3D%223%22%20height%3D%2257%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22223%22%20y%3D%2230%22%20width%3D%223%22%20height%3D%2239%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22229%22%20y%3D%2229%22%20width%3D%223%22%20height%3D%2242%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22235%22%20y%3D%2233%22%20width%3D%223%22%20height%3D%2233%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22241%22%20y%3D%2240%22%20width%3D%223%22%20height%3D%2219%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22247%22%20y%3D%2243%22%20width%3D%223%22%20height%3D%2213%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22253%22%20y%3D%2238%22%20width%3D%223%22%20height%3D%2223%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22259%22%20y%3D%2237%22%20width%3D%223%22%20height%3D%2225%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22265%22%20y%3D%2239%22%20width%3D%223%22%20height%3D%2222%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22271%22%20y%3D%2234%22%20width%3D%223%22%20height%3D%2231%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22277%22%20y%3D%2222%22%20width%3D%223%22%20height%3D%2255%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22283%22%20y%3D%2237%22%20width%3D%223%22%20height%3D%2226%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22289%22%20y%3D%2236%22%20width%3D%223%22%20height%3D%2228%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22295%22%20y%3D%2221%22%20width%3D%223%22%20height%3D%2258%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22301%22%20y%3D%2229%22%20width%3D%223%22%20height%3D%2242%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22307%22%20y%3D%2222%22%20width%3D%223%22%20height%3D%2256%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22313%22%20y%3D%2224%22%20width%3D%223%22%20height%3D%2252%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22319%22%20y%3D%2228%22%20width%3D%223%22%20height%3D%2244%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22325%22%20y%3D%2213%22%20width%3D%223%22%20height%3D%2274%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22331%22%20y%3D%2233%22%20width%3D%223%22%20height%3D%2233%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22337%22%20y%3D%2230%22%20width%3D%223%22%20height%3D%2239%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22343%22%20y%3D%2236%22%20width%3D%223%22%20height%3D%2227%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22349%22%20y%3D%2231%22%20width%3D%223%22%20height%3D%2237%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22355%22%20y%3D%2239%22%20width%3D%223%22%20height%3D%2221%22%20rx%3D%221.5%22/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20360%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cfilter%20id%3D%22b%22%20x%3D%22-5%25%22%20y%3D%22-10%25%22%20width%3D%22110%25%22%20height%3D%22120%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%221.6%22/%3E%3C/filter%3E%3Cg%20filter%3D%22url%28%23b%29%22%3E%3Crect%20x%3D%221%22%20y%3D%2245%22%20width%3D%223%22%20height%3D%2210%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%227%22%20y%3D%2244%22%20width%3D%223%22%20height%3D%2212%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%2213%22%20y%3D%2238%22%20width%3D%223%22%20height%3D%2223%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%2219%22%20y%3D%2239%22%20width%3D%223%22%20height%3D%2221%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%2225%22%20y%3D%2239%22%20width%3D%223%22%20height%3D%2221%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%2231%22%20y%3D%2231%22%20width%3D%223%22%20height%3D%2238%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%2237%22%20y%3D%2218%22%20width%3D%223%22%20height%3D%2264%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%2243%22%20y%3D%2218%22%20width%3D%223%22%20height%3D%2263%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%2249%22%20y%3D%2217%22%20width%3D%223%22%20height%3D%2265%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%2255%22%20y%3D%2230%22%20width%3D%223%22%20height%3D%2239%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%2261%22%20y%3D%2222%22%20width%3D%223%22%20height%3D%2256%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%2267%22%20y%3D%2229%22%20width%3D%223%22%20height%3D%2242%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%2273%22%20y%3D%2232%22%20width%3D%223%22%20height%3D%2236%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%2279%22%20y%3D%2234%22%20width%3D%223%22%20height%3D%2231%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%2285%22%20y%3D%2233%22%20width%3D%223%22%20height%3D%2234%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%2291%22%20y%3D%2219%22%20width%3D%223%22%20height%3D%2261%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%2297%22%20y%3D%2224%22%20width%3D%223%22%20height%3D%2251%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22103%22%20y%3D%2228%22%20width%3D%223%22%20height%3D%2244%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22109%22%20y%3D%2232%22%20width%3D%223%22%20height%3D%2236%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22115%22%20y%3D%2242%22%20width%3D%223%22%20height%3D%2216%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22121%22%20y%3D%2243%22%20width%3D%223%22%20height%3D%2213%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22127%22%20y%3D%2240%22%20width%3D%223%22%20height%3D%2219%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22133%22%20y%3D%2236%22%20width%3D%223%22%20height%3D%2228%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22139%22%20y%3D%2230%22%20width%3D%223%22%20height%3D%2239%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22145%22%20y%3D%2226%22%20width%3D%223%22%20height%3D%2247%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22151%22%20y%3D%2238%22%20width%3D%223%22%20height%3D%2224%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22157%22%20y%3D%2225%22%20width%3D%223%22%20height%3D%2249%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22163%22%20y%3D%2222%22%20width%3D%223%22%20height%3D%2256%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22169%22%20y%3D%2224%22%20width%3D%223%22%20height%3D%2251%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22175%22%20y%3D%2232%22%20width%3D%223%22%20height%3D%2236%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22181%22%20y%3D%2224%22%20width%3D%223%22%20height%3D%2252%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22187%22%20y%3D%2233%22%20width%3D%223%22%20height%3D%2233%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22193%22%20y%3D%2212%22%20width%3D%223%22%20height%3D%2275%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22199%22%20y%3D%2215%22%20width%3D%223%22%20height%3D%2269%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22205%22%20y%3D%2224%22%20width%3D%223%22%20height%3D%2251%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22211%22%20y%3D%2232%22%20width%3D%223%22%20height%3D%2236%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22217%22%20y%3D%2221%22%20width%3D%223%22%20height%3D%2257%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22223%22%20y%3D%2230%22%20width%3D%223%22%20height%3D%2239%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22229%22%20y%3D%2229%22%20width%3D%223%22%20height%3D%2242%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22235%22%20y%3D%2233%22%20width%3D%223%22%20height%3D%2233%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22241%22%20y%3D%2240%22%20width%3D%223%22%20height%3D%2219%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22247%22%20y%3D%2243%22%20width%3D%223%22%20height%3D%2213%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22253%22%20y%3D%2238%22%20width%3D%223%22%20height%3D%2223%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22259%22%20y%3D%2237%22%20width%3D%223%22%20height%3D%2225%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22265%22%20y%3D%2239%22%20width%3D%223%22%20height%3D%2222%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22271%22%20y%3D%2234%22%20width%3D%223%22%20height%3D%2231%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22277%22%20y%3D%2222%22%20width%3D%223%22%20height%3D%2255%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22283%22%20y%3D%2237%22%20width%3D%223%22%20height%3D%2226%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22289%22%20y%3D%2236%22%20width%3D%223%22%20height%3D%2228%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22295%22%20y%3D%2221%22%20width%3D%223%22%20height%3D%2258%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22301%22%20y%3D%2229%22%20width%3D%223%22%20height%3D%2242%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22307%22%20y%3D%2222%22%20width%3D%223%22%20height%3D%2256%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22313%22%20y%3D%2224%22%20width%3D%223%22%20height%3D%2252%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22319%22%20y%3D%2228%22%20width%3D%223%22%20height%3D%2244%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22325%22%20y%3D%2213%22%20width%3D%223%22%20height%3D%2274%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22331%22%20y%3D%2233%22%20width%3D%223%22%20height%3D%2233%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22337%22%20y%3D%2230%22%20width%3D%223%22%20height%3D%2239%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22343%22%20y%3D%2236%22%20width%3D%223%22%20height%3D%2227%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22349%22%20y%3D%2231%22%20width%3D%223%22%20height%3D%2237%22%20rx%3D%221.5%22/%3E%3Crect%20x%3D%22355%22%20y%3D%2239%22%20width%3D%223%22%20height%3D%2221%22%20rx%3D%221.5%22/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+
+#aiConfigBtn .ai-header-label { font-size: 15px; font-weight: 800; letter-spacing: 0.02em; }
+#aiConfigBtn { min-width: 32px; }
+
+.pv-toggle span { font-size: 17px !important; font-weight: 700; line-height: 1.5; }
+.pv-toggle input { width: 18px; height: 18px; }
